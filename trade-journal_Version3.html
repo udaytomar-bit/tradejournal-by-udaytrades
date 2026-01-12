@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Trade Journal by Uday Trades - Advanced Trading Performance Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 30px 40px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            padding: 25px 40px;
+            background: #f8fafc;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px 10px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #1e3a8a;
+        }
+
+        .stat-value.positive {
+            color: #10b981;
+        }
+
+        .stat-value.negative {
+            color: #ef4444;
+        }
+
+        .controls {
+            padding: 25px 40px;
+            background: white;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            color: white;
+        }
+
+        /* Small buttons for actions */
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px rgba(239, 68, 68, 0.25);
+        }
+
+        .filter-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 5px;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 10px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .content {
+            padding: 25px 40px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 0.85rem;
+        }
+
+        thead {
+            background: #f1f5f9;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 700;
+            color: #1e293b;
+            font-size: 0.85rem;
+            border-bottom: 2px solid #cbd5e1;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.85rem;
+            color: #475569;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .profit {
+            color: #10b981;
+            font-weight: 700;
+        }
+
+        .loss {
+            color: #ef4444;
+            font-weight: 700;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .badge-long {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-short {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-intraday {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-swing {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-positional {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .badge-uptrend {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-downtrend {
+            background: #fecaca;
+            color: #7f1d1d;
+        }
+
+        .badge-sideways {
+            background: #fde68a;
+            color: #78350f;
+        }
+
+        .badge-index-option-sell {
+            background: #fce7f3;
+            color: #831843;
+        }
+
+        .badge-index-option-buy {
+            background: #ddd6fe;
+            color: #5b21b6;
+        }
+
+        .badge-future {
+            background: #cffafe;
+            color: #155e75;
+        }
+
+        .badge-stock-option-buy {
+            background: #d9f99d;
+            color: #365314;
+        }
+
+        .badge-stock-option-sell {
+            background: #fed7aa;
+            color: #7c2d12;
+        }
+
+        .badge-cash {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal.show {
+            display: block;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .modal-header {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .modal-header h2 {
+            color: #1e293b;
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: -10px;
+            right: 0;
+            font-size: 2.5rem;
+            color: #64748b;
+            cursor: pointer;
+            line-height: 1;
+            background: none;
+            border: none;
+        }
+
+        .close-btn:hover {
+            color: #1e293b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .info-text {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .stats-bar,
+            .filter-section {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .form-row,
+            .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+
+            th, td {
+                font-size: 0.75rem;
+                padding: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Trade Journal by Uday Trades</h1>
+            <p>Track, Analyze & Improve Your Trading Performance with R-Multiples</p>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-label">Total Trades</div>
+                <div class="stat-value" id="totalTrades">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Win Rate</div>
+                <div class="stat-value" id="winRate">0%</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Total P&L</div>
+                <div class="stat-value" id="totalPL">₹0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Profit Factor</div>
+                <div class="stat-value" id="profitFactor">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Avg Win</div>
+                <div class="stat-value positive" id="avgWin">₹0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Avg Loss</div>
+                <div class="stat-value negative" id="avgLoss">₹0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Best Trade</div>
+                <div class="stat-value positive" id="bestTrade">₹0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Worst Trade</div>
+                <div class="stat-value negative" id="worstTrade">₹0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Avg Planned R</div>
+                <div class="stat-value" id="avgPlannedR">0R</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Avg Realized R</div>
+                <div class="stat-value" id="avgRealizedR">0R</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="openModal()">➕ Add New Trade</button>
+                <button class="btn btn-success" onclick="exportCSV()">📥 Export CSV</button>
+                <button class="btn btn-secondary" onclick="resetFilters()">🔄 Reset Filters</button>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-group">
+                    <label>Filter by Type</label>
+                    <select id="filterType" onchange="applyFilters()">
+                        <option value="">All Types</option>
+                        <option value="Intraday">Intraday</option>
+                        <option value="Swing">Swing</option>
+                        <option value="Positional">Positional</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Filter by Instrument</label>
+                    <select id="filterInstrument" onchange="applyFilters()">
+                        <option value="">All Instruments</option>
+                        <option value="Index Option Sell">Index Option Sell</option>
+                        <option value="Index Option Buy">Index Option Buy</option>
+                        <option value="Future">Future</option>
+                        <option value="Stock Option Buy">Stock Option Buy</option>
+                        <option value="Stock Option Sell">Stock Option Sell</option>
+                        <option value="Cash">Cash</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Filter by Market</label>
+                    <select id="filterMarket" onchange="applyFilters()">
+                        <option value="">All Conditions</option>
+                        <option value="Uptrend">Uptrend</option>
+                        <option value="Downtrend">Downtrend</option>
+                        <option value="Sideways">Sideways</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Filter by Result</label>
+                    <select id="filterResult" onchange="applyFilters()">
+                        <option value="">All Results</option>
+                        <option value="Profit">Profit</option>
+                        <option value="Loss">Loss</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Search Symbol</label>
+                    <input type="text" id="searchSymbol" placeholder="e.g., NIFTY" onkeyup="applyFilters()">
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Symbol</th>
+                        <th>Type</th>
+                        <th>Instrument</th>
+                        <th>Market</th>
+                        <th>Side</th>
+                        <th>Entry</th>
+                        <th>Exit</th>
+                        <th>Qty</th>
+                        <th>P&L (₹)</th>
+                        <th>P&L (%)</th>
+                        <th>Planned R</th>
+                        <th>Realized R</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tradeTableBody">
+                    <tr>
+                        <td colspan="15" class="empty-state">
+                            <h3>No trades yet</h3>
+                            <p>Click "Add New Trade" to start tracking</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="tradeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Trade</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            
+            <form onsubmit="addTrade(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" id="tradeDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Symbol *</label>
+                        <input type="text" id="tradeSymbol" placeholder="e.g., NIFTY" required>
+                    </div>
+                </div>
+
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label>Type *</label>
+                        <select id="tradeType" required>
+                            <option value="">Select Type</option>
+                            <option value="Intraday">Intraday</option>
+                            <option value="Swing">Swing</option>
+                            <option value="Positional">Positional</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Instrument *</label>
+                        <select id="tradeInstrument" required>
+                            <option value="">Select Instrument</option>
+                            <option value="Index Option Sell">Index Option Sell</option>
+                            <option value="Index Option Buy">Index Option Buy</option>
+                            <option value="Future">Future</option>
+                            <option value="Stock Option Buy">Stock Option Buy</option>
+                            <option value="Stock Option Sell">Stock Option Sell</option>
+                            <option value="Cash">Cash</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Market Condition *</label>
+                        <select id="marketCondition" required>
+                            <option value="">Select Condition</option>
+                            <option value="Uptrend">Uptrend</option>
+                            <option value="Downtrend">Downtrend</option>
+                            <option value="Sideways">Sideways</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Side *</label>
+                    <select id="tradeSide" required>
+                        <option value="">Select Side</option>
+                        <option value="Long">Long</option>
+                        <option value="Short">Short</option>
+                    </select>
+                </div>
+
+                <div class="form-row-3">
+                    <div class="form-group">
+                        <label>Entry Price (₹) *</label>
+                        <input type="number" id="entryPrice" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Stop Loss (₹) *</label>
+                        <input type="number" id="stopLoss" step="0.01" required>
+                        <div class="info-text">For R calculation</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Target Price (₹) *</label>
+                        <input type="number" id="targetPrice" step="0.01" required>
+                        <div class="info-text">For Planned R</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Exit Price (₹) *</label>
+                        <input type="number" id="exitPrice" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity *</label>
+                        <input type="number" id="quantity" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Notes / Strategy / Learning</label>
+                    <textarea id="tradeNotes" placeholder="What was your setup? Why did you enter? What did you learn?"></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">💾 Save Trade</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let trades = [];
+        let filteredTrades = [];
+
+        window.onload = function() {
+            loadTrades();
+            updateStats();
+            filteredTrades = [...trades];
+            renderTable();
+        };
+
+        function loadTrades() {
+            const saved = localStorage.getItem('advancedTradeJournal');
+            if (saved) {
+                trades = JSON.parse(saved);
+                filteredTrades = [...trades];
+            }
+        }
+
+        function saveTrades() {
+            localStorage.setItem('advancedTradeJournal', JSON.stringify(trades));
+        }
+
+        function openModal() {
+            document.getElementById('tradeModal').classList.add('show');
+            document.getElementById('tradeDate').valueAsDate = new Date();
+        }
+
+        function closeModal() {
+            document.getElementById('tradeModal').classList.remove('show');
+        }
+
+        function addTrade(e) {
+            e.preventDefault();
+
+            const date = document.getElementById('tradeDate').value;
+            const symbol = document.getElementById('tradeSymbol').value.toUpperCase();
+            const type = document.getElementById('tradeType').value;
+            const instrument = document.getElementById('tradeInstrument').value;
+            const marketCondition = document.getElementById('marketCondition').value;
+            const side = document.getElementById('tradeSide').value;
+            const entry = parseFloat(document.getElementById('entryPrice').value);
+            const stopLoss = parseFloat(document.getElementById('stopLoss').value);
+            const target = parseFloat(document.getElementById('targetPrice').value);
+            const exit = parseFloat(document.getElementById('exitPrice').value);
+            const qty = parseInt(document.getElementById('quantity').value);
+            const notes = document.getElementById('tradeNotes').value;
+
+            let riskPerShare, plannedR, realizedR, plRupees, plPercent;
+            
+            if (side === 'Long') {
+                riskPerShare = entry - stopLoss;
+                plRupees = (exit - entry) * qty;
+                plPercent = ((exit - entry) / entry * 100);
+                plannedR = riskPerShare !== 0 ? (target - entry) / riskPerShare : (target === entry ? 0 : (target > entry ? Infinity : -Infinity));
+                realizedR = riskPerShare !== 0 ? (exit - entry) / riskPerShare : (exit === entry ? 0 : (exit > entry ? Infinity : -Infinity));
+            } else {
+                riskPerShare = stopLoss - entry;
+                plRupees = (entry - exit) * qty;
+                plPercent = ((entry - exit) / entry * 100);
+                plannedR = riskPerShare !== 0 ? (entry - target) / riskPerShare : (target === entry ? 0 : (entry > target ? Infinity : -Infinity));
+                realizedR = riskPerShare !== 0 ? (entry - exit) / riskPerShare : (exit === entry ? 0 : (entry > exit ? Infinity : -Infinity));
+            }
+
+            const trade = {
+                id: Date.now(),
+                date,
+                symbol,
+                type,
+                instrument,
+                marketCondition,
+                side,
+                entry,
+                stopLoss,
+                target,
+                exit,
+                qty,
+                plRupees: plRupees.toFixed(2),
+                plPercent: plPercent.toFixed(2),
+                plannedR: (isFinite(plannedR) ? plannedR.toFixed(2) : (plannedR === Infinity ? 'Infinity' : (plannedR === -Infinity ? '-Infinity' : 'NaN'))),
+                realizedR: (isFinite(realizedR) ? realizedR.toFixed(2) : (realizedR === Infinity ? 'Infinity' : (realizedR === -Infinity ? '-Infinity' : 'NaN'))),
+                notes
+            };
+
+            trades.unshift(trade);
+            saveTrades();
+            filteredTrades = [...trades];
+            updateStats();
+            renderTable();
+            closeModal();
+            e.target.reset();
+        }
+
+        function updateStats() {
+            const totalTrades = trades.length;
+            const winners = trades.filter(t => parseFloat(t.plRupees) > 0);
+            const losers = trades.filter(t => parseFloat(t.plRupees) < 0);
+            
+            const winRate = totalTrades > 0 ? ((winners.length / totalTrades) * 100).toFixed(1) : 0;
+            const totalPL = trades.reduce((sum, t) => sum + parseFloat(t.plRupees), 0);
+            
+            const totalWins = winners.reduce((sum, t) => sum + parseFloat(t.plRupees), 0);
+            const totalLosses = Math.abs(losers.reduce((sum, t) => sum + parseFloat(t.plRupees), 0));
+            const profitFactor = totalLosses > 0 ? (totalWins / totalLosses).toFixed(2) : totalWins > 0 ? '∞' : 0;
+            
+            const avgWin = winners.length > 0 ? (winners.reduce((sum, t) => sum + parseFloat(t.plRupees), 0) / winners.length) : 0;
+            const avgLoss = losers.length > 0 ? (losers.reduce((sum, t) => sum + parseFloat(t.plRupees), 0) / losers.length) : 0;
+            const bestTrade = trades.length > 0 ? Math.max(...trades.map(t => parseFloat(t.plRupees))) : 0;
+            const worstTrade = trades.length > 0 ? Math.min(...trades.map(t => parseFloat(t.plRupees))) : 0;
+            
+            const avgPlannedR = totalTrades > 0 ? (trades.reduce((sum, t) => {
+                const v = parseFloat(t.plannedR);
+                return sum + (isNaN(v) ? 0 : v);
+            }, 0) / totalTrades).toFixed(2) : 0;
+            const avgRealizedR = totalTrades > 0 ? (trades.reduce((sum, t) => {
+                const v = parseFloat(t.realizedR);
+                return sum + (isNaN(v) ? 0 : v);
+            }, 0) / totalTrades).toFixed(2) : 0;
+
+            document.getElementById('totalTrades').textContent = totalTrades;
+            document.getElementById('winRate').textContent = winRate + '%';
+            document.getElementById('profitFactor').textContent = profitFactor;
+            
+            const totalPLEl = document.getElementById('totalPL');
+            totalPLEl.textContent = '₹' + totalPL.toLocaleString('en-IN', {maximumFractionDigits: 2});
+            totalPLEl.className = 'stat-value ' + (totalPL >= 0 ? 'positive' : 'negative');
+            
+            document.getElementById('avgWin').textContent = '₹' + Math.abs(avgWin).toLocaleString('en-IN', {maximumFractionDigits: 2});
+            document.getElementById('avgLoss').textContent = '₹' + Math.abs(avgLoss).toLocaleString('en-IN', {maximumFractionDigits: 2});
+            document.getElementById('bestTrade').textContent = '₹' + bestTrade.toLocaleString('en-IN', {maximumFractionDigits: 2});
+            document.getElementById('worstTrade').textContent = '₹' + worstTrade.toLocaleString('en-IN', {maximumFractionDigits: 2});
+            document.getElementById('avgPlannedR').textContent = avgPlannedR + 'R';
+            document.getElementById('avgRealizedR').textContent = avgRealizedR + 'R';
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tradeTableBody');
+            
+            if (!filteredTrades || filteredTrades.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="15" class="empty-state">
+                            <h3>No trades found</h3>
+                            <p>${trades.length === 0 ? 'Click "Add New Trade" to start' : 'Try adjusting filters'}</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filteredTrades.map(trade => {
+                const plClass = parseFloat(trade.plRupees) >= 0 ? 'profit' : 'loss';
+                const plSign = parseFloat(trade.plRupees) >= 0 ? '+' : '';
+                const rClass = parseFloat(trade.realizedR) >= 0 ? 'profit' : 'loss';
+                const instrumentBadge = trade.instrument.toLowerCase().replace(/ /g, '-');
+                
+                return `
+                    <tr>
+                        <td>${new Date(trade.date).toLocaleDateString('en-IN')}</td>
+                        <td><strong>${trade.symbol}</strong></td>
+                        <td><span class="badge badge-${trade.type.toLowerCase()}">${trade.type}</span></td>
+                        <td><span class="badge badge-${instrumentBadge}">${trade.instrument}</span></td>
+                        <td><span class="badge badge-${trade.marketCondition.toLowerCase()}">${trade.marketCondition}</span></td>
+                        <td><span class="badge badge-${trade.side.toLowerCase()}">${trade.side}</span></td>
+                        <td>₹${trade.entry}</td>
+                        <td>₹${trade.exit}</td>
+                        <td>${trade.qty}</td>
+                        <td class="${plClass}">${plSign}₹${Math.abs(parseFloat(trade.plRupees)).toLocaleString('en-IN', {maximumFractionDigits: 2})}</td>
+                        <td class="${plClass}">${plSign}${trade.plPercent}%</td>
+                        <td>${trade.plannedR}R</td>
+                        <td class="${rClass}"><strong>${trade.realizedR}R</strong></td>
+                        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${trade.notes || '-'}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deleteTrade(${trade.id})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Completed applyFilters: type, instrument, market, result (profit/loss), and symbol search (partial, case-insensitive)
+        function applyFilters() {
+            const typeFilter = document.getElementById('filterType').value;
+            const instrumentFilter = document.getElementById('filterInstrument').value;
+            const marketFilter = document.getElementById('filterMarket').value;
+            const resultFilter = document.getElementById('filterResult').value;
+            const searchTerm = document.getElementById('searchSymbol').value.trim().toUpperCase();
+
+            filteredTrades = trades.filter(trade => {
+                // Match Type
+                const matchType = !typeFilter || trade.type === typeFilter;
+
+                // Match Instrument
+                const matchInstrument = !instrumentFilter || trade.instrument === instrumentFilter;
+
+                // Match Market Condition
+                const matchMarket = !marketFilter || trade.marketCondition === marketFilter;
+
+                // Match Result (Profit / Loss)
+                let matchResult = true;
+                if (resultFilter === 'Profit') {
+                    matchResult = parseFloat(trade.plRupees) > 0;
+                } else if (resultFilter === 'Loss') {
+                    matchResult = parseFloat(trade.plRupees) < 0;
+                }
+
+                // Match Symbol search (partial, case-insensitive)
+                const matchSymbol = !searchTerm || (trade.symbol && trade.symbol.toUpperCase().includes(searchTerm));
+
+                return matchType && matchInstrument && matchMarket && matchResult && matchSymbol;
+            });
+
+            renderTable();
+        }
+
+        // Reset filters to defaults and show all trades
+        function resetFilters() {
+            document.getElementById('filterType').value = '';
+            document.getElementById('filterInstrument').value = '';
+            document.getElementById('filterMarket').value = '';
+            document.getElementById('filterResult').value = '';
+            document.getElementById('searchSymbol').value = '';
+
+            filteredTrades = [...trades];
+            renderTable();
+        }
+
+        // Export filteredTrades as CSV
+        function exportCSV() {
+            if (!filteredTrades || filteredTrades.length === 0) {
+                alert('No trades to export. Adjust filters or add trades first.');
+                return;
+            }
+
+            // CSV header
+            const headers = [
+                'Date',
+                'Symbol',
+                'Type',
+                'Instrument',
+                'MarketCondition',
+                'Side',
+                'Entry',
+                'StopLoss',
+                'Target',
+                'Exit',
+                'Quantity',
+                'P&L (₹)',
+                'P&L (%)',
+                'Planned R',
+                'Realized R',
+                'Notes'
+            ];
+
+            // Helper to escape CSV fields
+            function csvEscape(value) {
+                if (value === null || value === undefined) return '';
+                const str = String(value);
+                // If contains double quotes, commas, or newlines, wrap in double quotes and escape quotes
+                if (/[",\n\r]/.test(str)) {
+                    return '"' + str.replace(/"/g, '""') + '"';
+                }
+                return str;
+            }
+
+            const rows = filteredTrades.map(trade => {
+                return [
+                    new Date(trade.date).toLocaleDateString('en-CA'), // yyyy-mm-dd (en-CA)
+                    trade.symbol,
+                    trade.type,
+                    trade.instrument,
+                    trade.marketCondition,
+                    trade.side,
+                    trade.entry,
+                    trade.stopLoss,
+                    trade.target,
+                    trade.exit,
+                    trade.qty,
+                    trade.plRupees,
+                    trade.plPercent,
+                    trade.plannedR,
+                    trade.realizedR,
+                    trade.notes || ''
+                ].map(csvEscape).join(',');
+            });
+
+            const csvContent = [headers.join(','), ...rows].join('\r\n');
+
+            // Create blob and download
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const now = new Date();
+            const dateSuffix = now.toISOString().slice(0,10);
+            a.href = url;
+            a.download = `trade-journal-${dateSuffix}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Delete a trade by id (confirmation shown). Keeps filters applied after deletion.
+        function deleteTrade(id) {
+            const trade = trades.find(t => t.id === id);
+            if (!trade) return;
+
+            const confirmMsg = `Delete trade ${trade.symbol} on ${new Date(trade.date).toLocaleDateString('en-IN')}? This cannot be undone.`;
+            if (!confirm(confirmMsg)) return;
+
+            trades = trades.filter(t => t.id !== id);
+            saveTrades();
+            // Re-apply current filters so the UI reflects the same filter state
+            applyFilters();
+            updateStats();
+        }
+    </script>
+</body>
+</html>
